@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brightfield Academy — Excellence in Education</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink:       #0C0F17;
+      --ink-soft:  #1E2535;
+      --gold:      #B8872A;
+      --gold-lt:   #D4A84B;
+      --gold-pale: #F3E8CC;
+      --cream:     #FAF8F4;
+      --parchment: #F1EDE3;
+      --white:     #FFFFFF;
+      --muted:     #7A7F8E;
+      --border:    rgba(184,135,42,0.18);
+      --shadow-deep: 0 32px 80px rgba(12,15,23,0.18);
+      --shadow-sm:   0 4px 20px rgba(12,15,23,0.08);
+      --r: 4px;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--ink);
+      color: var(--white);
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--gold-lt);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(212,168,75,0.5);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: all 0.12s ease;
+    }
+    body:has(a:hover) .cursor-ring,
+    body:has(button:hover) .cursor-ring { transform: translate(-50%,-50%) scale(1.6); border-color: var(--gold); }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content:'';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9990;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 4vw;
+      height: 76px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(12,15,23,0.72);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(184,135,42,0.12);
+      transition: background 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(12,15,23,0.96);
+      border-bottom-color: rgba(184,135,42,0.2);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--gold-lt);
+      letter-spacing: 0.04em;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-emblem {
+      width: 38px; height: 38px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 600; color: var(--gold);
+      background: rgba(184,135,42,0.08);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.8rem; font-weight: 400;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      transition: color 0.25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--gold-lt);
+      transform: scaleX(0); transform-origin: right;
+      transition: transform 0.3s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold-lt); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); transform-origin: left; }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid rgba(184,135,42,0.4);
+      color: var(--gold-lt);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.55rem 1.4rem;
+      border-radius: var(--r);
+      cursor: none;
+      transition: all 0.25s;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+
+    /* Mobile hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--gold-lt); border-radius: 2px; transition: transform 0.3s, opacity 0.3s; }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .mobile-menu {
+      display: none; position: fixed;
+      top: 76px; left: 0; right: 0;
+      background: rgba(12,15,23,0.98);
+      backdrop-filter: blur(20px);
+      z-index: 999; flex-direction: column;
+      padding: 1.5rem 4vw 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: rgba(255,255,255,0.65); font-size: 1rem; padding: 0.8rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); transition: color 0.2s; }
+    .mobile-menu a:hover { color: var(--gold-lt); }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding-top: 76px;
+      position: relative;
+      background: radial-gradient(ellipse at 70% 50%, rgba(184,135,42,0.07) 0%, transparent 60%),
+                  radial-gradient(ellipse at 10% 80%, rgba(30,37,53,0.8) 0%, transparent 50%),
+                  var(--ink);
+      overflow: hidden;
+    }
+    /* Diagonal lines pattern */
+    #home::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent, transparent 80px,
+        rgba(184,135,42,0.02) 80px, rgba(184,135,42,0.02) 81px
+      );
+      pointer-events: none;
+    }
+    /* Big decorative number */
+    .hero-bg-year {
+      position: absolute; right: -2vw; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(14rem, 22vw, 26rem);
+      font-weight: 700;
+      color: rgba(184,135,42,0.04);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      padding: 0 4vw;
+      display: grid; grid-template-columns: 1fr 420px;
+      gap: 5rem; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 2rem;
+    }
+    .eyebrow-line { width: 40px; height: 1px; background: var(--gold); }
+    .eyebrow-text {
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 6.5vw, 6.5rem);
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 1.75rem;
+      letter-spacing: -0.01em;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold-lt);
+      font-weight: 300;
+    }
+    .hero-title strong {
+      font-weight: 700;
+      display: block;
+    }
+    .hero-sub {
+      font-size: 1rem; font-weight: 300;
+      color: rgba(255,255,255,0.5);
+      max-width: 480px;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ink);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.9rem 2.2rem;
+      border-radius: var(--r);
+      border: none; cursor: none;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .btn-gold:hover { background: var(--gold-lt); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem; font-weight: 400;
+      letter-spacing: 0.06em;
+      padding: 0.9rem 2rem;
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,0.15);
+      cursor: none;
+      transition: all 0.25s;
+      text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.4); color: white; }
+
+    /* Welcome message */
+    .welcome-toast {
+      display: none;
+      margin-top: 1.75rem;
+      background: rgba(184,135,42,0.1);
+      border: 1px solid rgba(184,135,42,0.3);
+      color: var(--gold-lt);
+      font-size: 0.88rem;
+      padding: 0.9rem 1.25rem;
+      border-radius: var(--r);
+      animation: fadeSlide 0.4s ease;
+    }
+    .welcome-toast.show { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero right panel — stats */
+    .hero-panel {
+      border: 1px solid rgba(184,135,42,0.14);
+      border-radius: 2px;
+      padding: 2.5rem;
+      background: rgba(255,255,255,0.025);
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+    .hero-panel::before {
+      content: '';
+      position: absolute; top: -1px; left: 2rem; right: 2rem;
+      height: 1px; background: var(--gold);
+    }
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,0.06); }
+    .stat-cell {
+      background: rgba(12,15,23,0.5);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      position: relative;
+    }
+    .stat-cell::after {
+      content: '';
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 1px;
+      background: rgba(184,135,42,0.3);
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem; font-weight: 600;
+      color: var(--gold-lt);
+      line-height: 1;
+      display: block;
+    }
+    .stat-lbl {
+      font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-top: 6px;
+    }
+    .panel-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+      margin: 1.75rem 0;
+    }
+    .panel-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; font-style: italic;
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      line-height: 1.7;
+    }
+    .panel-quote cite { display: block; font-style: normal; font-size: 0.75rem; margin-top: 0.5rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      gap: 8px; color: rgba(255,255,255,0.25);
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(184,135,42,0.5), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%,100%{opacity:0.3; transform:scaleY(1);} 50%{opacity:1; transform:scaleY(0.7);} }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--cream);
+      padding: 8rem 4vw;
+      position: relative;
+    }
+    #about::before {
+      content: 'ABOUT';
+      position: absolute; top: 4rem; right: 4vw;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 8rem; font-weight: 700;
+      color: rgba(12,15,23,0.04);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-eyebrow {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 1.5rem;
+    }
+    .section-eyebrow span { width: 40px; height: 1px; background: var(--gold); display: block; }
+    .eyebrow-label {
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .section-h {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 0;
+    }
+    .section-h em { font-style: italic; color: var(--gold); }
+
+    .about-layout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: start;
+      margin-top: 4rem;
+    }
+    /* School illustration */
+    .about-visual {
+      position: relative;
+    }
+    .about-img {
+      width: 100%; aspect-ratio: 4/3;
+      border-radius: 2px; overflow: hidden;
+      background: #E8E2D8;
+    }
+    .award-badge {
+      position: absolute;
+      bottom: -2rem; right: -2rem;
+      background: var(--ink);
+      color: var(--gold-lt);
+      border-radius: 2px;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid rgba(184,135,42,0.25);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+    }
+    .award-badge strong { display: block; font-size: 1.1rem; color: var(--gold-lt); }
+
+    .about-body { padding-top: 0.5rem; color: var(--ink); }
+    .about-body p { font-size: 0.95rem; color: #4B5060; line-height: 1.85; margin-bottom: 1.5rem; font-weight: 300; }
+
+    .feature-list { list-style: none; margin: 2rem 0; }
+    .feature-list li {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 1rem 0; border-bottom: 1px solid rgba(12,15,23,0.07);
+      color: #3B4050; font-size: 0.92rem; font-weight: 400;
+    }
+    .feature-list li:first-child { border-top: 1px solid rgba(12,15,23,0.07); }
+    .feat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; color: var(--gold);
+      font-weight: 600; flex-shrink: 0; width: 24px;
+      line-height: 1.5;
+    }
+    .value-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+    .val-tag {
+      border: 1px solid rgba(12,15,23,0.12);
+      color: #4B5060;
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: var(--r);
+      background: rgba(255,255,255,0.7);
+    }
+    .val-tag:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ── COURSES ── */
+    #courses {
+      background: var(--ink);
+      padding: 8rem 4vw;
+      position: relative;
+    }
+    #courses::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(184,135,42,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .courses-header { text-align: center; max-width: 620px; margin: 0 auto 4rem; }
+    .courses-header .section-h { color: var(--white); }
+    .courses-lead { font-size: 0.95rem; color: rgba(255,255,255,0.4); margin-top: 1.25rem; font-weight: 300; }
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.07);
+      max-width: 1200px; margin: 0 auto;
+    }
+    .course-card {
+      background: var(--ink);
+      padding: 2.5rem 2rem;
+      position: relative;
+      transition: background 0.3s;
+      cursor: default;
+      overflow: hidden;
+    }
+    .course-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .course-card:hover::before { transform: scaleX(1); }
+    .course-card:hover { background: rgba(255,255,255,0.025); }
+    .card-emoji {
+      font-size: 2.2rem; margin-bottom: 1.5rem;
+      display: block;
+      filter: grayscale(0.4);
+      transition: filter 0.3s;
+    }
+    .course-card:hover .card-emoji { filter: grayscale(0); }
+    .card-cat {
+      font-size: 0.65rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.6rem;
+    }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem; font-weight: 400;
+      color: var(--white); margin-bottom: 0.75rem;
+      line-height: 1.25;
+    }
+    .card-desc { font-size: 0.85rem; color: rgba(255,255,255,0.4); line-height: 1.75; margin-bottom: 1.75rem; font-weight: 300; }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .card-dur { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+    .card-grade {
+      font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(184,135,42,0.25);
+      color: var(--gold);
+      padding: 3px 10px; border-radius: var(--r);
+    }
+
+    /* ── STATS MARQUEE ── */
+    .marquee-section {
+      background: var(--gold);
+      padding: 1.1rem 0;
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex; gap: 0;
+      animation: marquee 20s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      display: inline-flex; align-items: center; gap: 2rem;
+      padding: 0 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; font-weight: 600;
+      color: var(--ink); letter-spacing: 0.05em;
+    }
+    .marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); opacity: 0.4; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--parchment);
+      padding: 8rem 4vw;
+      position: relative;
+    }
+    #contact::before {
+      content: 'CONTACT';
+      position: absolute; bottom: 3rem; left: 4vw;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 8rem; font-weight: 700;
+      color: rgba(12,15,23,0.04);
+      line-height: 1; pointer-events: none; user-select: none;
+    }
+    .contact-layout {
+      display: grid; grid-template-columns: 380px 1fr;
+      gap: 5rem; align-items: start;
+      max-width: 1200px; margin: 3rem auto 0;
+    }
+    .contact-info { color: var(--ink); }
+    .info-items { margin-top: 2rem; display: flex; flex-direction: column; gap: 0; }
+    .info-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid rgba(12,15,23,0.08);
+    }
+    .info-item:first-child { border-top: 1px solid rgba(12,15,23,0.08); }
+    .info-icon {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(184,135,42,0.3);
+      border-radius: var(--r);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; flex-shrink: 0;
+      background: rgba(184,135,42,0.05);
+    }
+    .info-title { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+    .info-val { font-size: 0.88rem; color: #4B5060; font-weight: 300; }
+
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 1.25rem; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #7A7F8E; }
+    .field input, .field textarea {
+      background: var(--white);
+      border: 1px solid rgba(12,15,23,0.12);
+      border-radius: var(--r);
+      padding: 0.85rem 1rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem; color: var(--ink);
+      outline: none; resize: vertical;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(184,135,42,0.1);
+    }
+    .field input.error, .field textarea.error { border-color: #C0392B; }
+    .err-msg { font-size: 0.73rem; color: #C0392B; display: none; }
+    .err-msg.show { display: block; }
+    .submit-btn {
+      background: var(--ink);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      border: none; border-radius: var(--r);
+      cursor: none; align-self: flex-start;
+      transition: background 0.25s, transform 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .submit-btn::after {
+      content: '→';
+      margin-left: 8px;
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+    .submit-btn:hover { background: var(--gold); color: var(--ink); transform: translateY(-2px); }
+    .submit-btn:hover::after { transform: translateX(4px); }
+    .success-banner {
+      display: none;
+      background: rgba(29,158,117,0.08);
+      border: 1px solid #1D9E75;
+      color: #1D9E75;
+      border-radius: var(--r);
+      padding: 1rem 1.25rem;
+      font-size: 0.88rem; font-weight: 500;
+      animation: fadeSlide 0.4s ease;
+    }
+    .success-banner.show { display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid rgba(184,135,42,0.12);
+      padding: 2.5rem 4vw;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; color: var(--gold-lt);
+      font-weight: 600; letter-spacing: 0.04em;
+    }
+    .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.25); letter-spacing: 0.04em; }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { font-size: 0.75rem; color: rgba(255,255,255,0.3); letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold-lt); }
+
+    /* ── FADE-UP ANIMATION ── */
+    .fade-up { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 0; }
+      .hero-panel { display: none; }
+      .courses-grid { grid-template-columns: 1fr 1fr; }
+      .contact-layout { grid-template-columns: 1fr; gap: 3rem; }
+      .about-layout { grid-template-columns: 1fr; }
+      .award-badge { position: static; margin-top: 1rem; display: inline-block; }
+    }
+    @media (max-width: 768px) {
+      .hamburger { display: flex; }
+      .nav-links { display: none; }
+      .nav-cta { display: none; }
+      .courses-grid { grid-template-columns: 1fr; }
+      .form-row-2 { grid-template-columns: 1fr; }
+      footer { flex-direction: column; text-align: center; }
+      .hero-bg-year { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <nav id="navbar">
+    <div class="nav-logo">
+      <div class="logo-emblem">B</div>
+      Brightfield Academy
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#courses">Courses</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Apply Now</button>
+    <button class="hamburger" id="hamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home"    onclick="closeMobile()">Home</a>
+    <a href="#about"   onclick="closeMobile()">About</a>
+    <a href="#courses" onclick="closeMobile()">Courses</a>
+    <a href="#contact" onclick="closeMobile()">Contact</a>
+  </div>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section id="home">
+    <div class="hero-bg-year">1998</div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-text">Est. 1998 &nbsp;·&nbsp; Ludhiana, Punjab</span>
+        </div>
+        <h1 class="hero-title">
+          Shaping<br>
+          <em>Future</em><br>
+          <strong>Leaders.</strong>
+        </h1>
+        <p class="hero-sub">
+          At Brightfield Academy, we nurture curiosity, build character, and prepare
+          every student to thrive in a rapidly changing world.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-gold" onclick="showWelcome()">Welcome Message</button>
+          <a href="#courses" class="btn-ghost">Explore Courses</a>
+        </div>
+        <div class="welcome-toast" id="welcomeMsg">
+          🎓 Welcome to Brightfield Academy — where every learner finds their spark!
+        </div>
+      </div>
+
+      <!-- Stats Panel -->
+      <div class="hero-panel">
+        <div class="stat-row">
+          <div class="stat-cell">
+            <span class="stat-num">2,400+</span>
+            <span class="stat-lbl">Students</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-num">120+</span>
+            <span class="stat-lbl">Teachers</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-num">98%</span>
+            <span class="stat-lbl">Pass Rate</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-num">26</span>
+            <span class="stat-lbl">Years</span>
+          </div>
+        </div>
+        <div class="panel-divider"></div>
+        <p class="panel-quote">
+          "Education is not preparation for life — it is life."
+          <cite>— John Dewey</cite>
+        </p>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ═══════════ MARQUEE ═══════════ -->
+  <div class="marquee-section">
+    <div class="marquee-track" id="marqueeTrack">
+      <div class="marquee-item">Excellence in Education <span class="marquee-dot"></span></div>
+      <div class="marquee-item">Holistic Development <span class="marquee-dot"></span></div>
+      <div class="marquee-item">STEM & Arts Programs <span class="marquee-dot"></span></div>
+      <div class="marquee-item">98% Pass Rate <span class="marquee-dot"></span></div>
+      <div class="marquee-item">Best School Award 2024 <span class="marquee-dot"></span></div>
+      <div class="marquee-item">26 Years of Legacy <span class="marquee-dot"></span></div>
+      <div class="marquee-item">2,400+ Students <span class="marquee-dot"></span></div>
+      <!-- Duplicate for infinite loop -->
+      <div class="marquee-item">Excellence in Education <span class="marquee-dot"></span></div>
+      <div class="marquee-item">Holistic Development <span class="marquee-dot"></span></div>
+      <div class="marquee-item">STEM & Arts Programs <span class="marquee-dot"></span></div>
+      <div class="marquee-item">98% Pass Rate <span class="marquee-dot"></span></div>
+      <div class="marquee-item">Best School Award 2024 <span class="marquee-dot"></span></div>
+      <div class="marquee-item">26 Years of Legacy <span class="marquee-dot"></span></div>
+      <div class="marquee-item">2,400+ Students <span class="marquee-dot"></span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ABOUT ═══════════ -->
+  <section id="about">
+    <div class="section-inner">
+      <div class="section-eyebrow fade-up">
+        <span></span>
+        <span class="eyebrow-label">About Us</span>
+      </div>
+      <h2 class="section-h fade-up">A Legacy of Learning<br><em>Since 1998</em></h2>
+
+      <div class="about-layout">
+        <div class="about-visual fade-up">
+          <div class="about-img">
+            <svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+              <!-- Sky -->
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#C8DCEF"/>
+                  <stop offset="100%" stop-color="#E8F0F8"/>
+                </linearGradient>
+                <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#B8D4A0"/>
+                  <stop offset="100%" stop-color="#8FB870"/>
+                </linearGradient>
+              </defs>
+              <rect width="480" height="360" fill="url(#sky)"/>
+              <!-- Sun -->
+              <circle cx="420" cy="70" r="34" fill="#F6D860" opacity="0.8"/>
+              <!-- Clouds -->
+              <ellipse cx="100" cy="60" rx="44" ry="20" fill="white" opacity="0.9"/>
+              <ellipse cx="135" cy="52" rx="32" ry="18" fill="white" opacity="0.85"/>
+              <ellipse cx="70" cy="65" rx="22" ry="14" fill="white" opacity="0.8"/>
+              <!-- Ground -->
+              <rect x="0" y="240" width="480" height="120" fill="url(#ground)"/>
+              <!-- Path -->
+              <rect x="210" y="260" width="60" height="100" fill="#C8B89A"/>
+              <!-- Main building body -->
+              <rect x="80" y="145" width="320" height="130" fill="#ECE8E0" rx="2"/>
+              <!-- Roof -->
+              <polygon points="70,145 240,70 410,145" fill="#1E2535"/>
+              <!-- Roof detail lines -->
+              <line x1="155" y1="107" x2="240" y2="70" stroke="#0C0F17" stroke-width="1" opacity="0.4"/>
+              <line x1="325" y1="107" x2="240" y2="70" stroke="#0C0F17" stroke-width="1" opacity="0.4"/>
+              <!-- Flag -->
+              <line x1="240" y1="70" x2="240" y2="35" stroke="#888" stroke-width="1.5"/>
+              <rect x="240" y="35" width="26" height="16" fill="#B8200A" rx="1"/>
+              <rect x="240" y="42" width="26" height="3" fill="#F0D060" opacity="0.7"/>
+              <!-- Columns -->
+              <rect x="130" y="145" width="12" height="130" fill="#D5D0C4"/>
+              <rect x="175" y="145" width="12" height="130" fill="#D5D0C4"/>
+              <rect x="293" y="145" width="12" height="130" fill="#D5D0C4"/>
+              <rect x="338" y="145" width="12" height="130" fill="#D5D0C4"/>
+              <!-- Windows row 1 -->
+              <rect x="148" y="165" width="40" height="30" fill="#A8C8E8" rx="2"/>
+              <rect x="220" y="165" width="40" height="30" fill="#A8C8E8" rx="2"/>
+              <rect x="292" y="165" width="40" height="30" fill="#A8C8E8" rx="2"/>
+              <!-- Window dividers -->
+              <line x1="168" y1="165" x2="168" y2="195" stroke="#7AA8C8" stroke-width="1"/>
+              <line x1="240" y1="165" x2="240" y2="195" stroke="#7AA8C8" stroke-width="1"/>
+              <line x1="312" y1="165" x2="312" y2="195" stroke="#7AA8C8" stroke-width="1"/>
+              <!-- Door -->
+              <rect x="205" y="205" width="70" height="70" fill="#8B6B50" rx="2"/>
+              <rect x="205" y="205" width="70" height="8" fill="#7A5D42"/>
+              <circle cx="268" cy="242" r="4" fill="#C8A060"/>
+              <!-- Sign -->
+              <rect x="152" y="133" width="176" height="16" fill="#0C0F17" rx="1"/>
+              <text x="240" y="144" font-family="Georgia,serif" font-size="8" fill="#B8872A" text-anchor="middle" letter-spacing="1">BRIGHTFIELD ACADEMY</text>
+              <!-- Trees left -->
+              <rect x="22" y="210" width="10" height="40" fill="#6B4A30"/>
+              <ellipse cx="27" cy="200" rx="28" ry="32" fill="#2D6A2D"/>
+              <ellipse cx="20" cy="210" rx="18" ry="22" fill="#3D8040" opacity="0.7"/>
+              <!-- Trees right -->
+              <rect x="448" y="210" width="10" height="40" fill="#6B4A30"/>
+              <ellipse cx="453" cy="200" rx="28" ry="32" fill="#2D6A2D"/>
+              <ellipse cx="460" cy="210" rx="18" ry="22" fill="#3D8040" opacity="0.7"/>
+              <!-- Fence -->
+              <line x1="0" y1="260" x2="480" y2="260" stroke="#9A8060" stroke-width="1.5" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="award-badge">
+            <strong>🏆 Best School</strong>
+            Award 2024 — Punjab Board
+          </div>
+        </div>
+
+        <div class="about-body fade-up">
+          <p>Brightfield Academy was founded with one vision: to create a space where students don't just pass exams — they discover who they are. For over 26 years, we have guided thousands of young minds through a transformative education.</p>
+          <p>Our campus in Ludhiana combines tradition with innovation — a place where ancient wisdom meets modern pedagogy, and every child is seen, heard, and celebrated.</p>
+
+          <ul class="feature-list">
+            <li><span class="feat-num">01</span> Experienced faculty with advanced degrees and real-world expertise</li>
+            <li><span class="feat-num">02</span> State-of-the-art labs, libraries, and digital learning infrastructure</li>
+            <li><span class="feat-num">03</span> Holistic approach — academics, arts, sports, and character development</li>
+            <li><span class="feat-num">04</span> Safe, inclusive, and diverse campus community</li>
+          </ul>
+
+          <div class="value-row">
+            <span class="val-tag">Integrity</span>
+            <span class="val-tag">Innovation</span>
+            <span class="val-tag">Inclusion</span>
+            <span class="val-tag">Excellence</span>
+            <span class="val-tag">Community</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ COURSES ═══════════ -->
+  <section id="courses">
+    <div class="courses-header fade-up">
+      <div class="section-eyebrow" style="justify-content:center;">
+        <span style="background:var(--gold);"></span>
+        <span class="eyebrow-label">Our Programs</span>
+        <span style="background:var(--gold);"></span>
+      </div>
+      <h2 class="section-h" style="color:var(--white);">Courses We <em>Offer</em></h2>
+      <p class="courses-lead">From STEM to the arts, our curriculum is built to ignite passion and build real-world skills.</p>
+    </div>
+
+    <div class="courses-grid">
+      <div class="course-card fade-up">
+        <span class="card-emoji">🔬</span>
+        <div class="card-cat">Science</div>
+        <h3 class="card-title">Advanced Sciences</h3>
+        <p class="card-desc">Physics, Chemistry & Biology — taught through experiments, real-world problems, and lab projects that build scientific reasoning.</p>
+        <div class="card-footer">
+          <span class="card-dur">2 Years</span>
+          <span class="card-grade">Grades 9–10</span>
+        </div>
+      </div>
+      <div class="course-card fade-up">
+        <span class="card-emoji">📐</span>
+        <div class="card-cat">Mathematics</div>
+        <h3 class="card-title">Mathematics & Statistics</h3>
+        <p class="card-desc">From algebra to calculus to data analysis — we make maths accessible and show students where it lives in the real world.</p>
+        <div class="card-footer">
+          <span class="card-dur">3 Years</span>
+          <span class="card-grade">Grades 8–11</span>
+        </div>
+      </div>
+      <div class="course-card fade-up">
+        <span class="card-emoji">💻</span>
+        <div class="card-cat">Technology</div>
+        <h3 class="card-title">Computer Science & AI</h3>
+        <p class="card-desc">Learn programming, web development, and the fundamentals of Artificial Intelligence — hands-on from day one.</p>
+        <div class="card-footer">
+          <span class="card-dur">2 Years</span>
+          <span class="card-grade">Grades 9–11</span>
+        </div>
+      </div>
+      <div class="course-card fade-up">
+        <span class="card-emoji">📖</span>
+        <div class="card-cat">Languages</div>
+        <h3 class="card-title">English Literature & Writing</h3>
+        <p class="card-desc">Explore classic and contemporary literature, develop critical thinking, and master the art of clear, compelling writing.</p>
+        <div class="card-footer">
+          <span class="card-dur">3 Years</span>
+          <span class="card-grade">Grades 7–10</span>
+        </div>
+      </div>
+      <div class="course-card fade-up">
+        <span class="card-emoji">🎨</span>
+        <div class="card-cat">Arts</div>
+        <h3 class="card-title">Visual Arts & Design</h3>
+        <p class="card-desc">Drawing, painting, graphic design, and digital media — express yourself and build a creative portfolio that stands out.</p>
+        <div class="card-footer">
+          <span class="card-dur">1 Year</span>
+          <span class="card-grade">Grades 8–12</span>
+        </div>
+      </div>
+      <div class="course-card fade-up">
+        <span class="card-emoji">🌍</span>
+        <div class="card-cat">Social Studies</div>
+        <h3 class="card-title">History & Civics</h3>
+        <p class="card-desc">Understand the world — from ancient civilisations to modern governance, geopolitics, and human rights.</p>
+        <div class="card-footer">
+          <span class="card-dur">2 Years</span>
+          <span class="card-grade">Grades 8–10</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CONTACT ═══════════ -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="section-eyebrow fade-up">
+        <span></span>
+        <span class="eyebrow-label">Get In Touch</span>
+      </div>
+      <h2 class="section-h fade-up" style="color:var(--ink);">Contact <em>Us</em></h2>
+
+      <div class="contact-layout">
+        <div class="contact-info fade-up">
+          <p style="font-size:0.92rem;color:#6B7080;font-weight:300;line-height:1.8;margin-top:1rem;">
+            Whether you're a prospective student, parent, or community member —
+            our team is here to help. Reach out anytime.
+          </p>
+          <div class="info-items">
+            <div class="info-item">
+              <div class="info-icon">📍</div>
+              <div>
+                <div class="info-title">Address</div>
+                <div class="info-val">14 Academy Road, Sector 22, Ludhiana, Punjab 141001</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">📞</div>
+              <div>
+                <div class="info-title">Phone</div>
+                <div class="info-val">+91 161 234 5678</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">✉️</div>
+              <div>
+                <div class="info-title">Email</div>
+                <div class="info-val">admissions@brightfield.edu.in</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">🕐</div>
+              <div>
+                <div class="info-title">Office Hours</div>
+                <div class="info-val">Mon–Sat, 8:00 AM – 4:00 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-up">
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="fname">Full Name</label>
+                <input type="text" id="fname" placeholder="Aarav Sharma" />
+                <span class="err-msg" id="fnameErr">Please enter your name.</span>
+              </div>
+              <div class="field">
+                <label for="femail">Email Address</label>
+                <input type="email" id="femail" placeholder="aarav@email.com" />
+                <span class="err-msg" id="femailErr">Please enter a valid email.</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fsubject">Subject</label>
+              <input type="text" id="fsubject" placeholder="Admissions enquiry" />
+              <span class="err-msg" id="fsubjectErr">Please enter a subject.</span>
+            </div>
+            <div class="field">
+              <label for="fmessage">Message</label>
+              <textarea id="fmessage" rows="5" placeholder="Write your message here…"></textarea>
+              <span class="err-msg" id="fmessageErr">Please write your message.</span>
+            </div>
+            <button type="submit" class="submit-btn">Send Message</button>
+            <div class="success-banner" id="successBanner">
+              ✅ Thank you! Your message has been sent. We'll get back to you within 24 hours.
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer>
+    <div class="footer-logo">Brightfield Academy</div>
+    <div class="footer-copy">© 2024 Brightfield Academy · Building tomorrow's leaders, today.</div>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#courses">Courses</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    /* ── CUSTOM CURSOR ── */
+    const dot  = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      dot.style.left  = e.clientX + 'px';
+      dot.style.top   = e.clientY + 'px';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    });
+
+    /* ── NAVBAR SCROLL ── */
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+      let current = '';
+      document.querySelectorAll('section').forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 120) current = sec.getAttribute('id');
+      });
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+      });
+    });
+
+    /* ── HAMBURGER ── */
+    document.getElementById('hamburger').addEventListener('click', function() {
+      this.classList.toggle('open');
+      document.getElementById('mobileMenu').classList.toggle('open');
+    });
+    function closeMobile() {
+      document.getElementById('hamburger').classList.remove('open');
+      document.getElementById('mobileMenu').classList.remove('open');
+    }
+
+    /* ── WELCOME MESSAGE ── */
+    function showWelcome() {
+      const msg = document.getElementById('welcomeMsg');
+      msg.classList.toggle('show');
+      if (msg.classList.contains('show')) setTimeout(() => msg.classList.remove('show'), 5000);
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 90);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    /* ── FORM VALIDATION ── */
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      let valid = true;
+      function check(inputId, errId, cond) {
+        const el = document.getElementById(inputId), er = document.getElementById(errId);
+        if (cond) { el.classList.add('error'); er.classList.add('show'); valid = false; }
+        else { el.classList.remove('error'); er.classList.remove('show'); }
+      }
+      const name = document.getElementById('fname').value.trim();
+      const email = document.getElementById('femail').value.trim();
+      const subj = document.getElementById('fsubject').value.trim();
+      const msg = document.getElementById('fmessage').value.trim();
+      check('fname','fnameErr', name === '');
+      check('femail','femailErr', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      check('fsubject','fsubjectErr', subj === '');
+      check('fmessage','fmessageErr', msg === '');
+      if (valid) {
+        document.getElementById('successBanner').classList.add('show');
+        this.reset();
+        setTimeout(() => document.getElementById('successBanner').classList.remove('show'), 6000);
+      }
+    });
+    ['fname','femail','fsubject','fmessage'].forEach(id => {
+      document.getElementById(id).addEventListener('input', function() {
+        this.classList.remove('error');
+        document.getElementById(id+'Err').classList.remove('show');
+      });
+    });
+  </script>
+</body>
+</html>
